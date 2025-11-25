@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.staticfiles import StaticFiles
 import os
-from sqlalchemy.orm import Session
+from sqlalchemy import inspect, text
 
 from .database import engine, Base
 from .routers import auth as auth_router
@@ -30,9 +30,30 @@ os.makedirs(STORAGE_ROOT, exist_ok=True)
 app.mount("/files", StaticFiles(directory=STORAGE_ROOT), name="files")
 
 
+def ensure_user_profile_columns():
+    column_defs = {
+        "phone": "TEXT",
+        "job_title": "TEXT",
+        "address_line1": "TEXT",
+        "address_line2": "TEXT",
+        "city": "TEXT",
+        "state": "TEXT",
+        "postal_code": "TEXT",
+        "country": "TEXT",
+        "profile_image_url": "TEXT",
+    }
+    with engine.begin() as conn:
+        inspector = inspect(conn)
+        existing = {col["name"] for col in inspector.get_columns("users")}
+        for column, ddl in column_defs.items():
+            if column not in existing:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {column} {ddl}"))
+
+
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)
+    ensure_user_profile_columns()
 
 
 @app.get("/")

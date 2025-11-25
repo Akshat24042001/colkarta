@@ -24,8 +24,36 @@ def bootstrap(db: Session = Depends(get_db)):
         company = Company(name="DemoCo", credits_balance=10)
         db.add(company)
         db.flush()
-        admin = User(email="admin@democo.local", full_name="Demo Admin", hashed_password=get_password_hash("admin123"), role="COMPANY_ADMIN", company_id=company.id)
-        user = User(email="user@democo.local", full_name="Demo User", hashed_password=get_password_hash("user123"), role="USER", company_id=company.id, user_credits_balance=3)
+        admin = User(
+            email="admin@democo.local",
+            full_name="Demo Admin",
+            hashed_password=get_password_hash("admin123"),
+            role="COMPANY_ADMIN",
+            company_id=company.id,
+            phone="+1-555-0101",
+            job_title="Head of Ops",
+            address_line1="123 Demo Park",
+            city="Bengaluru",
+            state="KA",
+            postal_code="560001",
+            country="India",
+            profile_image_url="https://avatars.githubusercontent.com/u/9919?s=200&v=4",
+        )
+        user = User(
+            email="user@democo.local",
+            full_name="Demo User",
+            hashed_password=get_password_hash("user123"),
+            role="USER",
+            company_id=company.id,
+            user_credits_balance=3,
+            phone="+1-555-0123",
+            job_title="Growth Associate",
+            address_line1="45 Startup Lane",
+            city="Bengaluru",
+            state="KA",
+            postal_code="560001",
+            country="India",
+        )
         db.add_all([admin, user])
 
     db.commit()
