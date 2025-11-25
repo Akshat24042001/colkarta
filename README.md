@@ -67,3 +67,14 @@ Notes
 - This is an MVP prototype focused on images. PDFs/videos, MFA, queues, S3/CDN, payment gateways, and AI are stubbed for future work.
 - Storage is local under backend/storage for demo. In production, use S3 with presigned URLs.
 - Security: Do not use default secrets in production.
+
+Frontend (Vite + React)
+1) `cd frontend && npm install`
+2) Copy `.env.example` (or create `.env`) and set `VITE_API_BASE_URL=http://localhost:8000`
+3) `npm run dev` and open http://localhost:5173
+4) The navigation bar has a Profile tab/button that opens the profile modal. It fetches `/users/me` on open and PUTs updates back to `/users/me`.
+
+Profile API additions
+- `GET /users/me` now returns richer metadata including phone, job_title, address fields, profile_image_url, company summary, created_at, and status.
+- `PUT /users/me` lets authenticated users/company admins update their account details (email/full name/contact/address/profile image).
+- Legacy databases pick up the new nullable columns automatically via a lightweight startup migration. Delete `backend/app.db` if you need a clean slate.

@@ -4,7 +4,7 @@ from typing import List
 
 from ..database import get_db
 from ..models import User, Company
-from ..schemas import UserCreate, UserOut
+from ..schemas import UserCreate, UserOut, UserUpdate
 from ..security import get_password_hash
 from ..deps import require_roles, get_current_user
 
@@ -35,6 +35,15 @@ def create_user(payload: UserCreate, db: Session = Depends(get_db), admin=Depend
         hashed_password=get_password_hash(payload.password),
         role=role,
         company_id=company_id,
+        phone=payload.phone,
+        job_title=payload.job_title,
+        address_line1=payload.address_line1,
+        address_line2=payload.address_line2,
+        city=payload.city,
+        state=payload.state,
+        postal_code=payload.postal_code,
+        country=payload.country,
+        profile_image_url=payload.profile_image_url,
     )
     db.add(user)
     db.commit()
@@ -44,6 +53,30 @@ def create_user(payload: UserCreate, db: Session = Depends(get_db), admin=Depend
 
 @router.get("/me", response_model=UserOut)
 def get_me(current=Depends(get_current_user)):
+    return current
+
+
+@router.put("/me", response_model=UserOut)
+def update_me(
+    payload: UserUpdate,
+    db: Session = Depends(get_db),
+    current: User = Depends(get_current_user),
+):
+    data = payload.model_dump(exclude_unset=True)
+    if not data:
+        return current
+
+    if "email" in data and data["email"] != current.email:
+        existing = db.query(User).filter(User.email == data["email"], User.id != current.id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="Email already in use")
+
+    for field, value in data.items():
+        setattr(current, field, value)
+
+    db.add(current)
+    db.commit()
+    db.refresh(current)
     return current
 
 

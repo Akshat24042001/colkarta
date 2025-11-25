@@ -15,26 +15,6 @@ class TokenData(BaseModel):
     exp: Optional[int] = None
 
 
-class UserCreate(BaseModel):
-    email: EmailStr
-    password: str
-    full_name: Optional[str] = None
-    role: Optional[str] = None
-    company_id: Optional[int] = None
-
-
-class UserOut(BaseModel):
-    id: int
-    email: EmailStr
-    full_name: Optional[str]
-    role: str
-    company_id: Optional[int]
-    user_credits_balance: int
-
-    class Config:
-        from_attributes = True
-
-
 class CompanyCreate(BaseModel):
     name: str
 
@@ -43,6 +23,61 @@ class CompanyOut(BaseModel):
     id: int
     name: str
     credits_balance: int
+
+    class Config:
+        from_attributes = True
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: Optional[str] = None
+    role: Optional[str] = None
+    company_id: Optional[int] = None
+    phone: Optional[str] = None
+    job_title: Optional[str] = None
+    address_line1: Optional[str] = None
+    address_line2: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    postal_code: Optional[str] = None
+    country: Optional[str] = None
+    profile_image_url: Optional[str] = None
+
+
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+    job_title: Optional[str] = None
+    address_line1: Optional[str] = None
+    address_line2: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    postal_code: Optional[str] = None
+    country: Optional[str] = None
+    profile_image_url: Optional[str] = None
+
+
+class UserOut(BaseModel):
+    id: int
+    email: EmailStr
+    full_name: Optional[str]
+    role: str
+    company_id: Optional[int]
+    company: Optional[CompanyOut] = None
+    phone: Optional[str]
+    job_title: Optional[str]
+    address_line1: Optional[str]
+    address_line2: Optional[str]
+    city: Optional[str]
+    state: Optional[str]
+    postal_code: Optional[str]
+    country: Optional[str]
+    profile_image_url: Optional[str]
+    user_credits_balance: int
+    is_active: bool
+    created_at: datetime
 
     class Config:
         from_attributes = True
